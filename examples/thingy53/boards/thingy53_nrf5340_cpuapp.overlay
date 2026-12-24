@@ -1,0 +1,15 @@
+/* Use a 1 kHz (1 ms) PWM period on the Thingy:53 RGB LEDs instead of the board
+ * default 50 Hz (20 ms) so dimmed 30-40 ms status pulses are completely
+ * flicker-free. */
+
+&red_led_pwm {
+	pwms = <&pwm0 0 PWM_MSEC(1) PWM_POLARITY_NORMAL>;
+};
+
+&green_led_pwm {
+	pwms = <&pwm0 1 PWM_MSEC(1) PWM_POLARITY_NORMAL>;
+};
+
+&blue_led_pwm {
+	pwms = <&pwm0 2 PWM_MSEC(1) PWM_POLARITY_NORMAL>;
+};

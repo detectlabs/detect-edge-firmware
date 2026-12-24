@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build and run C99 inference parity tests
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -Iruntime tests/test_infer.c runtime/model_infer.c -lm -o /tmp/test_infer
+          /tmp/test_infer
+
+      - name: Run blob_to_header.py unit tests
+        run: |
+          python3 -m unittest discover -s tools -p "test_*.py" -v
+
+      - name: Build and smoke-test host_cli
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -Iruntime examples/host_cli/main.c runtime/model_infer.c -lm -o /tmp/detect_cli
+          python3 -c '
+          import re, pathlib
+          src = pathlib.Path("examples/thingy53/src/model_data.h").read_text()
+          body = re.search(r"\{(.*?)\};", src, re.S).group(1)
+          hex_bytes = re.findall(r"0x([0-9a-fA-F]{2})", body)
+          pathlib.Path("/tmp/sample_model.bin").write_bytes(bytes(int(b, 16) for b in hex_bytes))
+          '
+          /tmp/detect_cli /tmp/sample_model.bin examples/host_cli/sample_recording.csv
+
+  build-thingy53-example:
+    needs: host-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: ghcr.io/nrfconnect/sdk-nrf-toolchain:v3.0.2
+    defaults:
+      run:
+        # Bash shell sets toolchain environment variables inside the container.
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: detect-edge-runtime
+
+      - name: Prepare west workspace
+        run: |
+          west init -l detect-edge-runtime/examples/thingy53
+          west update -o=--depth=1 -n
+
+      - name: Build Thingy:53 starter example
+        working-directory: detect-edge-runtime/examples/thingy53
+        run: west build -p -b thingy53/nrf5340/cpuapp

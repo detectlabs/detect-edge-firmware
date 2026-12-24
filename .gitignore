@@ -1,0 +1,10 @@
+build*/
+examples/thingy53/build*/
+*.o
+*.exe
+*.out
+detect_cli
+test_infer
+__pycache__/
+*.pyc
+.DS_Store
