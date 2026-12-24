@@ -63,7 +63,7 @@ static void on_detection(int label_index, const char *label,
 ```bash
 docker run --rm -v "$(pwd):/workspace/detect-edge-runtime" -w /workspace \
   ghcr.io/nrfconnect/sdk-nrf-toolchain:v3.0.2 bash -lc '
-    west init -l detect-edge-runtime/examples/thingy53
+    west init -l --mf examples/thingy53/west.yml detect-edge-runtime
     west update -o=--depth=1 -n
     cd detect-edge-runtime/examples/thingy53
     west build -p -b thingy53/nrf5340/cpuapp

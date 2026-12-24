@@ -59,7 +59,7 @@ jobs:
 
       - name: Prepare west workspace
         run: |
-          west init -l detect-edge-runtime/examples/thingy53
+          west init -l --mf examples/thingy53/west.yml detect-edge-runtime
           west update -o=--depth=1 -n
 
       - name: Build Thingy:53 starter example
