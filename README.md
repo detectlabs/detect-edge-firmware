@@ -1,4 +1,4 @@
-# Detect Edge Runtime
+# Detect Edge Firmware
 
 Portable, zero-dependency **C99** inference runtime and starter firmware for running [Detect Edge](https://detectlabs.com) `DTM1` accelerometer models — including Detect Labs' publicly released base models — on the **Nordic Thingy:53** or any C99 microcontroller (nRF5340, nRF52840, ESP32, STM32, RP2040, Linux/macOS/Windows).
 
@@ -9,7 +9,7 @@ Portable, zero-dependency **C99** inference runtime and starter firmware for run
 ## Repository Layout
 
 ```text
-detect-edge-runtime/
+detect-edge-firmware/
 ├── runtime/                 # Portable C99 inference engine (no RTOS dependencies)
 │   ├── model_infer.h
 │   └── model_infer.c
@@ -61,11 +61,11 @@ static void on_detection(int label_index, const char *label,
 ### 3. Build with Docker (matches CI, zero local toolchain setup)
 
 ```bash
-docker run --rm -v "$(pwd):/workspace/detect-edge-runtime" -w /workspace \
+docker run --rm -v "$(pwd):/workspace/detect-edge-firmware" -w /workspace \
   ghcr.io/nrfconnect/sdk-nrf-toolchain:v3.0.2 bash -lc '
-    west init -l --mf examples/thingy53/west.yml detect-edge-runtime
+    west init -l --mf examples/thingy53/west.yml detect-edge-firmware
     west update -o=--depth=1 -n
-    cd detect-edge-runtime/examples/thingy53
+    cd detect-edge-firmware/examples/thingy53
     west build -p -b thingy53/nrf5340/cpuapp
   '
 ```
@@ -156,5 +156,5 @@ Need a custom detector trained on your own motions? You can record guided exampl
 
 ## License
 
-- **Detect Edge Runtime** (`runtime/`, `tools/`, `examples/`, `tests/`, `docs/`) is licensed under the [MIT License](LICENSE).
+- **Detect Edge Firmware** (`runtime/`, `tools/`, `examples/`, `tests/`, `docs/`) is licensed under the [MIT License](LICENSE).
 - The Thingy:53 example builds against **Nordic Semiconductor's nRF Connect SDK** (`v3.0.2`, `LicenseRef-Nordic-5-Clause`) and **Zephyr RTOS** (`Apache-2.0`).

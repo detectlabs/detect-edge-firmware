@@ -55,13 +55,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          path: detect-edge-runtime
+          path: detect-edge-firmware
 
       - name: Prepare west workspace
         run: |
-          west init -l --mf examples/thingy53/west.yml detect-edge-runtime
+          west init -l --mf examples/thingy53/west.yml detect-edge-firmware
           west update -o=--depth=1 -n
 
       - name: Build Thingy:53 starter example
-        working-directory: detect-edge-runtime/examples/thingy53
+        working-directory: detect-edge-firmware/examples/thingy53
         run: west build -p -b thingy53/nrf5340/cpuapp
